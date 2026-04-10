@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Body Health Indicator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;min-height:100vh}
+.container{max-width:1200px;margin:auto;padding:30px}
+.hero{text-align:center;padding:40px 20px}
+.hero h1{font-size:2.8rem;margin-bottom:12px}
+.hero p{color:#cbd5e1;max-width:750px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:30px}
+.card{background:rgba(255,255,255,.06);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);padding:24px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+label{display:block;margin:14px 0 6px;color:#cbd5e1}
+input,select{width:100%;padding:14px;border:none;border-radius:14px;background:#0f172a;color:#fff}
+button{width:100%;margin-top:18px;padding:14px;border:none;border-radius:14px;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;transition:.25s}
+button:hover{transform:translateY(-2px);background:#7dd3fc}
+.result{margin-top:20px;padding:18px;border-radius:16px;background:#0f172a;display:none}
+.badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#38bdf8;color:#0f172a;font-weight:700;margin-bottom:10px}
+.food-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
+.food-card{background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.food-card img{width:100%;height:120px;object-fit:cover}
+.food-card div{padding:12px}
+.progress{height:14px;background:#334155;border-radius:999px;overflow:hidden;margin:12px 0}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:.5s}
+.tip-list li{margin:8px 0;color:#cbd5e1}
+.small{font-size:.9rem;color:#94a3b8;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="hero">
+    <h1>Body Health Indicator</h1>
+    <p>Alat interaktif untuk melihat indikator kesehatan tubuh berdasarkan tinggi, berat, dan usia. Menggunakan panduan umum seperti BMI—bukan penentu mutlak kesehatan.</p>
+  </section>  <div class="grid">
+    <div class="card">
+      <h2>Hitung Indikator</h2>
+      <label>Usia</label>
+      <input type="number" id="age" min="1" max="120" placeholder="Contoh: 17"><label>Tinggi Badan (cm)</label>
+  <input type="number" id="height" placeholder="Contoh: 170">
+
+  <label>Berat Badan (kg)</label>
+  <input type="number" id="weight" placeholder="Contoh: 60">
+
+  <label>Aktivitas Harian</label>
+  <select id="activity">
+    <option>Rendah</option>
+    <option>Sedang</option>
+    <option>Tinggi</option>
+  </select>
+
+  <button onclick="calculateHealth()">Analisis Sekarang</button>
+
+  <div class="result" id="resultBox">
+    <span class="badge" id="statusBadge"></span>
+    <h3 id="bmiText"></h3>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <p id="advice"></p>
+    <p class="small">Catatan: BMI dan saran ini bersifat umum. Kesehatan dipengaruhi banyak faktor selain angka.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Rekomendasi Nutrisi</h2>
+  <div id="foodRecommendations">
+    <p style="color:#94a3b8">Masukkan data dan klik analisis untuk melihat rekomendasi makanan.</p>
+  </div>
+</div>
+
+  </div>  <div class="card" style="margin-top:24px">
+    <h2>Tips Gaya Hidup Sehat</h2>
+    <ul class="tip-list">
+      <li>Tidur cukup 7–9 jam per malam.</li>
+      <li>Minum air secara cukup sepanjang hari.</li>
+      <li>Olahraga rutin sesuai kemampuan.</li>
+      <li>Fokus pada energi, kebugaran, dan kesehatan—bukan sekadar angka.</li>
+    </ul>
+  </div>
+</div><script>
+function calculateHealth(){
+  const age = parseFloat(document.getElementById('age').value);
+  const h = parseFloat(document.getElementById('height').value)/100;
+  const w = parseFloat(document.getElementById('weight').value);
+  if(!age || !h || !w) return alert('Lengkapi semua data terlebih dahulu.');
+
+  const bmi = w/(h*h);
+  const resultBox = document.getElementById('resultBox');
+  const statusBadge = document.getElementById('statusBadge');
+  const bmiText = document.getElementById('bmiText');
+  const advice = document.getElementById('advice');
+  const foodBox = document.getElementById('foodRecommendations');
+  const progressBar = document.getElementById('progressBar');
+
+  resultBox.style.display='block';
+  progressBar.style.width=Math.min((bmi/40)*100,100)+'%';
+  bmiText.textContent='BMI: '+bmi.toFixed(1);
+
+  let foods='';
+
+  if(bmi < 18.5){
+    statusBadge.textContent='Berat Relatif Rendah';
+    advice.textContent='Kamu mungkin perlu asupan energi dan protein lebih banyak secara seimbang.';
+    foods = makeFoods([
+      ['Nasi + Ayam','https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80'],
+      ['Alpukat','https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80'],
+      ['Susu / Yogurt','https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=80']
+    ]);
+  } else if(bmi < 25){
+    statusBadge.textContent='Rentang Umum Sehat';
+    advice.textContent='Pertahankan pola makan seimbang dan aktivitas rutin.';
+    foods = makeFoods([
+      ['Sayur & Protein','https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80'],
+      ['Buah Segar','https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=800&q=80'],
+      ['Air Putih','https://images.unsplash.com/photo-1523362628745-0c100150b504?auto=format&fit=crop&w=800&q=80']
+    ]);
+  } else {
+    statusBadge.textContent='Berat Relatif Tinggi';
+    advice.textContent='Fokus pada pola makan bergizi, porsi seimbang, dan aktivitas fisik teratur.';
+    foods = makeFoods([
+      ['Salad Protein','https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=80'],
+      ['Oatmeal','https://images.unsplash.com/photo-1517673400267-0251440c45dc?auto=format&fit=crop&w=800&q=80'],
+      ['Smoothie Buah','https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=800&q=80']
+    ]);
+  }
+
+  foodBox.innerHTML = `<div class="food-grid">${foods}</div>`;
+}
+
+function makeFoods(items){
+  return items.map(([name,img]) => `
+    <div class="food-card">
+      <img src="${img}" alt="${name}">
+      <div><strong>${name}</strong></div>
+    </div>
+  `).join('');
+}
+</script></body>
+</html>
